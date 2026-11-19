@@ -44,7 +44,7 @@ jobs:
   R-CMD-check:
     runs-on: ${{ matrix.config.os }}
 
-    name: ${{ matrix.config.os }} (${{ matrix.config.r }})
+    name: ${{ matrix.config.os }} (${{ matrix.config.r }}${{ matrix.config.s7 == 'devel' && ', S7-devel' || '' }})
 
     strategy:
       fail-fast: false
@@ -53,6 +53,7 @@ jobs:
           - {os: macos-latest, r: 'release'}
           - {os: windows-latest, r: 'release'}
           - {os: windows-latest, r: 'devel'}
+          - {os: windows-latest, r: 'devel', s7: 'devel'}
           - {os: ubuntu-latest, r: 'release', manual: true}
           - {os: ubuntu-latest, r: 'devel', limited: true}
           - {os: ubuntu-latest, r: 'oldrel-1'}
@@ -101,7 +102,9 @@ jobs:
       - uses: r-lib/actions/setup-r-dependencies@v2
         if: '!matrix.config.limited'
         with:
-          extra-packages: any::rcmdcheck
+          extra-packages: |
+            any::rcmdcheck
+            ${{ matrix.config.s7 == 'devel' && 'github::RConsortium/S7' || '' }}
           needs: check
 
       - uses: r-lib/actions/setup-r-dependencies@v2

@@ -1,3 +1,18 @@
+test_that("address component constructors return parent instances", {
+  number <- addr_number(digits = "290")
+  street <- addr_street(name = "Burnet", posttype = "Ave")
+  place <- addr_place(name = "Cincinnati", state = "OH", zipcode = "45229")
+
+  for (part in list(number, street, place)) {
+    expect_true(S7::S7_inherits(part, addr_part))
+    expect_false(is.function(part))
+  }
+  expect_identical(
+    format(addr(number, street, place)),
+    "290 BURNET AVE CINCINNATI OH 45229"
+  )
+})
+
 test_that("addr() combines components and formats", {
   number <- addr_number(prefix = "N", digits = "10", suffix = "A")
   street <- addr_street(
