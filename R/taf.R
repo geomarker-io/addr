@@ -20,26 +20,29 @@
 #' verbs to query the data and get results, see examples
 #' @export
 #' @examples
-#' \dontrun{
-#'   Sys.setenv("R_USER_DATA_DIR" = tempfile())
-#'   taf_install("39061", "2025")
+#' \donttest{
+#' if (requireNamespace("withr", quietly = TRUE) &&
+#'     requireNamespace("arrow", quietly = TRUE) &&
+#'     requireNamespace("dplyr", quietly = TRUE) &&
+#'     requireNamespace("sf", quietly = TRUE)) {
+#'   withr::with_tempdir({
+#'     withr::with_envvar(c(R_USER_DATA_DIR = getwd()), {
+#'       taf_install("39061", "2025")
 #'
-#'   if (requireNamespace("arrow", quietly = TRUE) &&
-#'     requireNamespace("dplyr", quietly = TRUE)) {
-#'     taf_dataset()
-#'
-#'     # find top ten most frequent street name-posttype combinations
-#'     taf_dataset() |>
-#'       dplyr::group_by(street_name, street_posttype) |>
-#'       dplyr::summarize(
-#'         n_zips = dplyr::n_distinct(ZIP),
-#'         n_ranges = dplyr::n(),
-#'         .groups = "drop"
-#'       ) |>
-#'       dplyr::arrange(dplyr::desc(n_zips), dplyr::desc(n_ranges)) |>
-#'       dplyr::collect() |>
-#'       dplyr::slice(1:10)
-#'   }
+#'       # find top ten most frequent street name-posttype combinations
+#'       taf_dataset() |>
+#'         dplyr::group_by(street_name, street_posttype) |>
+#'         dplyr::summarize(
+#'           n_zips = dplyr::n_distinct(ZIP),
+#'           n_ranges = dplyr::n(),
+#'           .groups = "drop"
+#'         ) |>
+#'         dplyr::arrange(dplyr::desc(n_zips), dplyr::desc(n_ranges)) |>
+#'         dplyr::collect() |>
+#'         dplyr::slice(1:10)
+#'     })
+#'   })
+#' }
 #' }
 taf_dataset <- function(year = as.character(2025:2011), version = "v2") {
   check_installed("arrow", "to open the multi-file taf dataset")
@@ -117,9 +120,14 @@ taf_catalog <- function(year = as.character(2025:2011), version = "v2") {
 #'   `taf_year`, `taf_version`, and `installed_at`.
 #' @export
 #' @examples
-#' \dontrun{
-#' taf_manifest()
-#' taf_manifest(validate = TRUE)
+#' if (requireNamespace("withr", quietly = TRUE)) {
+#'   withr::with_tempdir({
+#'     withr::with_envvar(c(R_USER_DATA_DIR = getwd()), {
+#'       # No counties are installed in this temporary data directory.
+#'       taf_manifest()
+#'       taf_manifest(validate = TRUE)
+#'     })
+#'   })
 #' }
 taf_manifest <- function(
   year = as.character(2025:2011),
@@ -460,11 +468,6 @@ taf_install_lock_dir <- function(year, version) {
 #' @param redownload logical, length 1; replace existing durable managed local
 #'   copies of TIGER ZIP files?
 #' @export
-#' @examples
-#' \dontrun{
-#'   Sys.setenv("R_USER_DATA_DIR" = tempfile())
-#'   taf_install("39061", "2025")
-#' }
 taf_install <- function(
   county,
   year = as.character(2025:2011),
@@ -624,10 +627,16 @@ taf_install <- function(
 #' @name taf
 #' @export
 #' @examples
-#' \dontrun{
-#'   Sys.setenv("R_USER_DATA_DIR" = tempfile())
-#'   taf_install("39061", "2025")
-#'   taf(c("45249", "45230", "45220"))
+#' \donttest{
+#' if (requireNamespace("withr", quietly = TRUE) &&
+#'     requireNamespace("sf", quietly = TRUE)) {
+#'   withr::with_tempdir({
+#'     withr::with_envvar(c(R_USER_DATA_DIR = getwd()), {
+#'       taf_install("39061", "2025")
+#'       taf(c("45249", "45230", "45220"))
+#'     })
+#'   })
+#' }
 #' }
 taf <- function(
   x,

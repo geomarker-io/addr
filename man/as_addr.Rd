@@ -11,6 +11,13 @@ as_addr(x, ...)
 
 \item{...}{additional arguments passed to methods}
 }
+\value{
+An S7 \code{addr} vector with one element per input character string or
+data-frame row (or the same length as an input \code{addr} vector). Each element
+represents a standardized address, with \code{number}, \code{street}, and \code{place}
+components of classes \code{addr_number}, \code{addr_street}, and \code{addr_place}.
+See \code{\link[=addr]{addr()}} for the component fields.
+}
 \description{
 \code{as_addr()} converts other objects into \code{addr()} vectors.
 See \code{?addr} for more details on its structure.

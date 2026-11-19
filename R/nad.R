@@ -66,18 +66,15 @@
 #' and ZIP code.
 #' Addresses with malformed ZIP codes are removed.
 #'
+#' @section Installing county data:
+#' Installing a county requires internet access and a roughly 7.6 GB source
+#' download unless the national archive is already available locally. To
+#' download that archive and build the Butler County Parquet file, use
+#' `nad_install("39017", refresh_source = "yes")`. Then read the installed
+#' county with `nad("Butler", "OH")` or `nad("39017")`.
+#'
 #' @export
 #' @examples
-#' # Downloads a roughly 7.6 GB source archive; requires internet access.
-#' \dontrun{
-#'   # download the source archive and build a county Parquet file
-#'   nad_install("39017", refresh_source = "yes")
-#'
-#'   # read the installed county by name or FIPS identifier
-#'   nad("Butler", "OH")
-#'   nad("39017")
-#' }
-#'
 #' # small packaged revision 23 fixture derived from Hamilton County, OH
 #' nad_example_data()
 nad <- function(
@@ -322,11 +319,15 @@ nad_county_relative_path <- function(county_fips, state) {
 #' @returns An Arrow `FileSystemDataset`.
 #' @export
 #' @examples
-#' \dontrun{
-#' nad_dataset() |>
-#'   dplyr::filter(state == "OH", county_fips == "39017") |>
-#'   dplyr::select(uuid, address_number, street_name, longitude, latitude) |>
-#'   dplyr::collect()
+#' \donttest{
+#' # Requires previously installed county data; does not download it.
+#' if (requireNamespace("arrow", quietly = TRUE) &&
+#'     requireNamespace("dplyr", quietly = TRUE) && nrow(nad_manifest()) > 0L) {
+#'   nad_dataset() |>
+#'     dplyr::filter(state == "OH", county_fips == "39017") |>
+#'     dplyr::select(uuid, address_number, street_name, longitude, latitude) |>
+#'     dplyr::collect()
+#' }
 #' }
 nad_dataset <- function(version = 23L) {
   check_installed("arrow", "to open the multi-file NAD dataset")

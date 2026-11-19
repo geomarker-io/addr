@@ -33,8 +33,13 @@ every county-ZIP combination available from TIGER, while the manifest records
 only files installed on the current machine.
 }
 \examples{
-\dontrun{
-taf_manifest()
-taf_manifest(validate = TRUE)
+if (requireNamespace("withr", quietly = TRUE)) {
+  withr::with_tempdir({
+    withr::with_envvar(c(R_USER_DATA_DIR = getwd()), {
+      # No counties are installed in this temporary data directory.
+      taf_manifest()
+      taf_manifest(validate = TRUE)
+    })
+  })
 }
 }
