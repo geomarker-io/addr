@@ -26,6 +26,11 @@ NULL
 #' automatically.
 #' @param x object to coerce to an addr vector
 #' @param ... additional arguments passed to methods
+#' @returns An S7 `addr` vector with one element per input character string or
+#'   data-frame row (or the same length as an input `addr` vector). Each element
+#'   represents a standardized address, with `number`, `street`, and `place`
+#'   components of classes `addr_number`, `addr_street`, and `addr_place`.
+#'   See [addr()] for the component fields.
 #' @export
 #' @examples
 #' as_addr(voter_addresses()[1:25])
