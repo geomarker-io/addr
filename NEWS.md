@@ -1,5 +1,6 @@
 # addr 2.1.0
 
+- Address component constructors support both released and development S7 by passing an instantiated parent positionally to `new_object()`.
 - Added `taf_missing_counties()` for a download-free preflight of missing geocoding counties, including the selected place and ZIP candidates.
 - Added `nad_remove()` and `taf_remove()` to preview or remove processed county files and update their manifests. Downloaded source files remain managed by stow; the README documents stow's inventory, removal, and pruning tools.
 - `geocode()` explains retained source and processed data before its first automatic county installation in each R session.

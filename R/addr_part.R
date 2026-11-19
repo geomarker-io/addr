@@ -114,7 +114,7 @@ addr_number <- S7::new_class(
       uppercase_addr_fields() |>
       recycle_fields("addr_number")
     S7::new_object(
-      .parent = addr_part,
+      addr_part(),
       prefix = fields$prefix,
       digits = fields$digits,
       suffix = fields$suffix
@@ -217,7 +217,7 @@ addr_street <- S7::new_class(
       uppercase_addr_fields() |>
       recycle_fields("addr_street")
     S7::new_object(
-      .parent = addr_part,
+      addr_part(),
       predirectional = fields$predirectional,
       premodifier = fields$premodifier,
       pretype = fields$pretype,
@@ -286,7 +286,7 @@ addr_place <- S7::new_class(
       uppercase_addr_fields() |>
       recycle_fields("addr_place")
     S7::new_object(
-      addr_part,
+      addr_part(),
       name = fields$name,
       state = fields$state,
       zipcode = fields$zipcode

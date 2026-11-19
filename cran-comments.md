@@ -1,5 +1,33 @@
 This is the first CRAN submission of addr, version 2.1.0.
 
+Incoming Windows S7 compatibility follow-up (2026-11-19)
+
+The 2026-11-19 incoming pretest reported two Windows ERRORs (examples and
+tests), both originating in the address component constructors:
+https://win-builder.r-project.org/incoming_pretest/addr_2.1.0_20261119_025344/
+Debian reported only the expected "New submission" NOTE.
+
+The Windows error was a missing `_parent` argument in S7::new_object(). It
+was reproduced locally with upstream S7 0.2.2.9000, revision
+420abb36fdb5308dc465fa380c5e960ea70faefc. That interface renames `.parent`
+to `_parent` and validates that the supplied parent is an instance of the
+parent class. All three address component constructors now pass addr_part()
+positionally. This works with both released and development S7 without
+pinning a dependency or branching on its version.
+
+A regression test verifies that component constructors return parent
+instances rather than class functions. A Windows R-devel/S7-development
+configuration was added alongside the existing released-S7 platform matrix.
+
+The same freshly built source archive passed R CMD check --as-cran
+--no-manual on macOS arm64, R 4.6.2, separately with released S7 0.2.2 and
+the pinned development revision above. Each check had 0 errors, 0 warnings,
+and only "New submission". Ordinary and --run-donttest examples passed;
+each test run had 866 passing expectations and 4 skips (the unavailable
+optional Arrow interface and the 3 opt-in live-download tests). Real mirai
+workers ran. PDF/HTML manuals were not rechecked in these --no-manual runs.
+The new Windows CI configuration has not yet run for this change.
+
 Documentation and session-state follow-up (2026-11-18)
 
 - Added the missing return-value documentation for as_addr(), describing its
