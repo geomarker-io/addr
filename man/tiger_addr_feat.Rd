@@ -30,7 +30,14 @@ When reading into R, the data is converted to one row per street side
 (\code{L}/\code{R}) for use by \code{taf_install()}.
 }
 \examples{
-\dontrun{
-  tiger_addr_feat("39061", "2025")
+\donttest{
+if (requireNamespace("withr", quietly = TRUE) &&
+    requireNamespace("sf", quietly = TRUE)) {
+  withr::with_tempdir({
+    withr::with_envvar(c(R_USER_DATA_DIR = getwd()), {
+      tiger_addr_feat("39061", "2025")
+    })
+  })
+}
 }
 }

@@ -29,25 +29,28 @@ only required for the advanced dataset interface returned by
 \code{taf_dataset()}.
 }
 \examples{
-\dontrun{
-  Sys.setenv("R_USER_DATA_DIR" = tempfile())
-  taf_install("39061", "2025")
+\donttest{
+if (requireNamespace("withr", quietly = TRUE) &&
+    requireNamespace("arrow", quietly = TRUE) &&
+    requireNamespace("dplyr", quietly = TRUE) &&
+    requireNamespace("sf", quietly = TRUE)) {
+  withr::with_tempdir({
+    withr::with_envvar(c(R_USER_DATA_DIR = getwd()), {
+      taf_install("39061", "2025")
 
-  if (requireNamespace("arrow", quietly = TRUE) &&
-    requireNamespace("dplyr", quietly = TRUE)) {
-    taf_dataset()
-
-    # find top ten most frequent street name-posttype combinations
-    taf_dataset() |>
-      dplyr::group_by(street_name, street_posttype) |>
-      dplyr::summarize(
-        n_zips = dplyr::n_distinct(ZIP),
-        n_ranges = dplyr::n(),
-        .groups = "drop"
-      ) |>
-      dplyr::arrange(dplyr::desc(n_zips), dplyr::desc(n_ranges)) |>
-      dplyr::collect() |>
-      dplyr::slice(1:10)
-  }
+      # find top ten most frequent street name-posttype combinations
+      taf_dataset() |>
+        dplyr::group_by(street_name, street_posttype) |>
+        dplyr::summarize(
+          n_zips = dplyr::n_distinct(ZIP),
+          n_ranges = dplyr::n(),
+          .groups = "drop"
+        ) |>
+        dplyr::arrange(dplyr::desc(n_zips), dplyr::desc(n_ranges)) |>
+        dplyr::collect() |>
+        dplyr::slice(1:10)
+    })
+  })
+}
 }
 }

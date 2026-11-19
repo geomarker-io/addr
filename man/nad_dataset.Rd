@@ -21,10 +21,14 @@ are Hive partition columns. Use \code{nad()} when reconstructed \code{addr} and 
 columns are needed for one county.
 }
 \examples{
-\dontrun{
-nad_dataset() |>
-  dplyr::filter(state == "OH", county_fips == "39017") |>
-  dplyr::select(uuid, address_number, street_name, longitude, latitude) |>
-  dplyr::collect()
+\donttest{
+# Requires previously installed county data; does not download it.
+if (requireNamespace("arrow", quietly = TRUE) &&
+    requireNamespace("dplyr", quietly = TRUE) && nrow(nad_manifest()) > 0L) {
+  nad_dataset() |>
+    dplyr::filter(state == "OH", county_fips == "39017") |>
+    dplyr::select(uuid, address_number, street_name, longitude, latitude) |>
+    dplyr::collect()
+}
 }
 }

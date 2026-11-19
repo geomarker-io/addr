@@ -365,65 +365,70 @@ pack_taf_fuel <- function(
   invisible(c(archive = archive_path, metadata = json_path))
 }
 
-# Census recommends anonymous FTP for a large number of TIGER files. This
-# protocol is intentionally selected only for this bulk development script;
-# normal package use remains on encrypted HTTPS.
-options(
-  nwarnings = 10000,
-  addr.tiger_download_protocol = "ftp",
-  addr.tiger_download_interval = 1
-)
+bake_taf <- function() {
+  # Census recommends anonymous FTP for a large number of TIGER files. This
+  # protocol is intentionally selected only for this bulk development script;
+  # normal package use remains on encrypted HTTPS.
+  old_options <- options(
+    nwarnings = 10000,
+    addr.tiger_download_protocol = "ftp",
+    addr.tiger_download_interval = 1
+  )
+  on.exit(options(old_options), add = TRUE)
 
-for (yr in as.character(taf_years)) {
-  available_fips <- setdiff(cnty_fips, addrfeat_unavailable)
+  for (yr in as.character(taf_years)) {
+    available_fips <- setdiff(cnty_fips, addrfeat_unavailable)
 
-  for (i in seq_along(available_fips)) {
-    county <- available_fips[[i]]
-    message(sprintf(
-      "%s: installing TAF county %s (%d/%d)",
-      yr,
-      county,
-      i,
-      length(available_fips)
-    ))
-    addr::taf_install(
-      county,
+    for (i in seq_along(available_fips)) {
+      county <- available_fips[[i]]
+      message(sprintf(
+        "%s: installing TAF county %s (%d/%d)",
+        yr,
+        county,
+        i,
+        length(available_fips)
+      ))
+      addr::taf_install(
+        county,
+        year = yr,
+        version = taf_version,
+        overwrite = TRUE,
+        redownload = FALSE
+      )
+    }
+
+    manifest <- addr::taf_manifest(
       year = yr,
       version = taf_version,
-      overwrite = TRUE,
-      redownload = FALSE
+      validate = TRUE
+    )
+    stopifnot(
+      "TAF manifest must contain every county with published ADDRFEAT data" = setequal(
+        unique(manifest$county_fips),
+        available_fips
+      )
+    )
+    taf_write_catalog(manifest, year = yr, version = taf_version)
+    catalog <- nanoparquet::read_parquet(
+      taf_catalog_source_path(year = yr, version = taf_version)
+    )
+    stopifnot(
+      "TAF catalog must contain every installed county" = setequal(
+        unique(catalog$county_fips),
+        unique(manifest$county_fips)
+      ),
+      "TAF catalog and manifest must have the same number of rows" = nrow(
+        catalog
+      ) ==
+        nrow(manifest)
+    )
+    pack_taf_fuel(
+      year = yr,
+      version = taf_version,
+      out_dir = release_asset_dir,
+      package_version = addr_package_version
     )
   }
-
-  manifest <- addr::taf_manifest(
-    year = yr,
-    version = taf_version,
-    validate = TRUE
-  )
-  stopifnot(
-    "TAF manifest must contain every county with published ADDRFEAT data" = setequal(
-      unique(manifest$county_fips),
-      available_fips
-    )
-  )
-  taf_write_catalog(manifest, year = yr, version = taf_version)
-  catalog <- nanoparquet::read_parquet(
-    taf_catalog_source_path(year = yr, version = taf_version)
-  )
-  stopifnot(
-    "TAF catalog must contain every installed county" = setequal(
-      unique(catalog$county_fips),
-      unique(manifest$county_fips)
-    ),
-    "TAF catalog and manifest must have the same number of rows" = nrow(
-      catalog
-    ) ==
-      nrow(manifest)
-  )
-  pack_taf_fuel(
-    year = yr,
-    version = taf_version,
-    out_dir = release_asset_dir,
-    package_version = addr_package_version
-  )
 }
+
+bake_taf()

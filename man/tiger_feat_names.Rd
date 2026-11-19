@@ -29,7 +29,14 @@ When reading into R, the data is filtered to addressable MTFCCs
 (S1100, S1200, S1400, S1640) that have a name.
 }
 \examples{
-\dontrun{
-  tiger_feat_names("39061", "2025")
+\donttest{
+if (requireNamespace("withr", quietly = TRUE) &&
+    requireNamespace("sf", quietly = TRUE)) {
+  withr::with_tempdir({
+    withr::with_envvar(c(R_USER_DATA_DIR = getwd()), {
+      tiger_feat_names("39061", "2025")
+    })
+  })
+}
 }
 }

@@ -315,8 +315,15 @@ tiger_addr_feat_download <- function(county, year, redownload) {
 #' @returns a tibble with unique `LINEARID` and `addr` columns
 #' @export
 #' @examples
-#' \dontrun{
-#'   tiger_feat_names("39061", "2025")
+#' \donttest{
+#' if (requireNamespace("withr", quietly = TRUE) &&
+#'     requireNamespace("sf", quietly = TRUE)) {
+#'   withr::with_tempdir({
+#'     withr::with_envvar(c(R_USER_DATA_DIR = getwd()), {
+#'       tiger_feat_names("39061", "2025")
+#'     })
+#'   })
+#' }
 #' }
 tiger_feat_names <- function(county, year, redownload = FALSE) {
   stopifnot(
@@ -395,8 +402,15 @@ tiger_feat_names <- function(county, year, redownload = FALSE) {
 #' `FROMHN`, `TOHN`, `PARITY`, `OFFSET`, and `s2_geography` columns
 #' @export
 #' @examples
-#' \dontrun{
-#'   tiger_addr_feat("39061", "2025")
+#' \donttest{
+#' if (requireNamespace("withr", quietly = TRUE) &&
+#'     requireNamespace("sf", quietly = TRUE)) {
+#'   withr::with_tempdir({
+#'     withr::with_envvar(c(R_USER_DATA_DIR = getwd()), {
+#'       tiger_addr_feat("39061", "2025")
+#'     })
+#'   })
+#' }
 #' }
 tiger_addr_feat <- function(county, year, redownload = FALSE) {
   stopifnot(

@@ -1,5 +1,41 @@
 This is the first CRAN submission of addr, version 2.1.0.
 
+Documentation and session-state follow-up (2026-11-18)
+
+- Added the missing return-value documentation for as_addr(), describing its
+  S7 addr class, output length, standardized address meaning, and typed number,
+  street, and place components. All 44 public exports have a value section in
+  their help topics. Documentation was regenerated from the roxygen sources.
+- Reviewed all 11 former \dontrun blocks. Fast local manifest examples now run
+  normally. County download examples and installed-dataset queries use
+  \donttest with guards for suggested packages. The roughly 7.6 GB NAD install
+  recipe is now help text; its runnable example uses packaged data. Geocoding
+  examples install only one county and disable further installs and expanded
+  ZIP searches.
+- Examples restore R_USER_DATA_DIR and the working directory and remove their
+  temporary data. Parallel geocoding cleans up workers on error and preserves
+  workers already configured by the caller. The bulk bake_taf.R script now
+  restores all three changed options on both success and error; its existing
+  working-directory cleanup is retained.
+
+A fresh source archive passed R CMD check --as-cran on macOS arm64, R 4.6.2,
+with 0 errors, 0 warnings, and only the expected "New submission" NOTE. Both
+ordinary examples and --run-donttest examples passed; the newly unwrapped
+manifest example took 0.003 seconds. All 865 test expectations passed with
+3 opt-in live-download skips; tests took 11.3 seconds. PDF and HTML manuals
+passed, with HTML Tidy 5.8.0 and checkbashisms available.
+
+Separate live runs of all five county download examples passed without
+warnings, including Arrow querying, mapping, and real mirai workers. Focused
+checks verified optional-package and empty-inventory guards, a tiny installed
+NAD Arrow dataset, and session-state/temporary-file cleanup after injected
+errors. Bulk installation was mocked; tiny real archives exercised the packer.
+
+Revised archive: addr_2.1.0.tar.gz (7,073,794 bytes).
+SHA-256: e2942a63a7961f667086c6ba82e26bcfdc12bcb0f1d7b9a6d32b3add006edd2d
+
+The records below describe earlier revisions and checks.
+
 Overall-checktime follow-up
 
 The revised submission from commit 77c64a5 resolved the example and spelling
@@ -109,9 +145,10 @@ required. DESCRIPTION credits upstream contributors, and COPYRIGHTS and
 RUST-LICENSES preserve detailed notices. Post-link cleanup removes Rust build
 intermediates while retaining Makevars and C objects for R's symbol checks.
 
-Loading addr does not access the network. Large downloads are in non-running
-examples; live-download tests are opt-in and skipped on CRAN. Local fixtures
-exercise geocoding and data management. The optional mirai integration test
+Loading addr does not access the network. The national NAD download recipe
+is in help text; county TIGER download examples use \donttest with optional
+dependency guards. Live-download tests are opt-in and skipped on CRAN. Local
+fixtures exercise geocoding and data management. The optional mirai integration test
 skips narrowly recognized prohibited or unsupported localhost sockets.
 
 On-demand NAD/TIGER data are stored beneath tools::R_user_dir("addr", "data").

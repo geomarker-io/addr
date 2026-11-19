@@ -168,34 +168,49 @@ Use \code{\link[stow:stow_info]{stow::stow_info()}} to inventory sources and \co
 or remove processed counties from a year that is no longer needed.
 }
 \examples{
-x <- as_addr(voter_addresses()[1:25])
+# Two street-and-ZIP inputs from Hamilton County, Ohio.
+x <- as_addr(c(
+  "3333 BURNET AVE 45229",
+  "2900 HIGHLAND AVE 45219"
+))
 taf_missing_counties(x)
 
-\dontrun{
-  # for example purposes, only install one county
-  Sys.setenv("R_USER_DATA_DIR" = tempfile())
-  taf_install("39061", "2025")
-  # and geocode without installing other counties
-  gcd <- geocode(x, taf_install = FALSE)
+\donttest{
+if (requireNamespace("withr", quietly = TRUE) &&
+    requireNamespace("sf", quietly = TRUE)) {
+  withr::with_tempdir({
+    withr::with_envvar(c(R_USER_DATA_DIR = getwd()), {
+      # Install one county and prevent additional county downloads.
+      taf_install("39061", "2025")
+      gcd <- geocode(
+        x, year = "2025", taf_install = FALSE,
+        place_zip_variants = FALSE, zip_variants = FALSE
+      )
+      gcd
+      table(geocode_stage(gcd))
+      geocode_table(gcd)
 
-  # this is only for example purposes and usually not required; e.g.
-  gcd <- geocode(x)
+      if (requireNamespace("leaflet", quietly = TRUE) &&
+          requireNamespace("wk", quietly = TRUE)) {
+        points <- wk::wk_coords(gcd$matched_geography)
+        points$address <- as.character(gcd$addr)[points$feature_id]
+        leaflet::leaflet(points) |>
+          leaflet::addTiles() |>
+          leaflet::addCircleMarkers(lng = ~x, lat = ~y, label = ~address)
+      }
 
-  gcd
-
-  table(geocode_stage(gcd))
-
-  geocode_table(gcd)
-
-  leaflet::leaflet(wk::wk_coords(gcd$matched_geography)) |>
-    leaflet::addTiles() |>
-    leaflet::addCircleMarkers(lng = ~x, lat = ~y, label = ~feature_id)
+      # Start workers only when the caller has not already configured them.
+      if (requireNamespace("mirai", quietly = TRUE) && !mirai::daemons_set()) {
+        tryCatch({
+          mirai::daemons(2)
+          geocode(
+            x, year = "2025", taf_install = FALSE,
+            place_zip_variants = FALSE, zip_variants = FALSE
+          )
+        }, finally = mirai::daemons(0))
+      }
+    })
+  })
 }
-
-\dontrun{
-  # use mirai for parallel processing
-  mirai::daemons(2)
-  geocode(x)
-  mirai::daemons(0)
 }
 }

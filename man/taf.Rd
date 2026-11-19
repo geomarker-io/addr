@@ -53,13 +53,15 @@ match by LINEARID. In these cases, street tags are parsed from the
 ADDRFEAT full name, and the \code{street_tag_parsed} column is set to \code{TRUE}.
 }
 \examples{
-\dontrun{
-  Sys.setenv("R_USER_DATA_DIR" = tempfile())
-  taf_install("39061", "2025")
+\donttest{
+if (requireNamespace("withr", quietly = TRUE) &&
+    requireNamespace("sf", quietly = TRUE)) {
+  withr::with_tempdir({
+    withr::with_envvar(c(R_USER_DATA_DIR = getwd()), {
+      taf_install("39061", "2025")
+      taf(c("45249", "45230", "45220"))
+    })
+  })
 }
-\dontrun{
-  Sys.setenv("R_USER_DATA_DIR" = tempfile())
-  taf_install("39061", "2025")
-  taf(c("45249", "45230", "45220"))
 }
 }

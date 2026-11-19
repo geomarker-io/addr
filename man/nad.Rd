@@ -96,17 +96,16 @@ empty string (\code{""}) \emph{except} for address number (digits), street name,
 and ZIP code.
 Addresses with malformed ZIP codes are removed.
 }
-\examples{
-# Downloads a roughly 7.6 GB source archive; requires internet access.
-\dontrun{
-  # download the source archive and build a county Parquet file
-  nad_install("39017", refresh_source = "yes")
+\section{Installing county data}{
 
-  # read the installed county by name or FIPS identifier
-  nad("Butler", "OH")
-  nad("39017")
+Installing a county requires internet access and a roughly 7.6 GB source
+download unless the national archive is already available locally. To
+download that archive and build the Butler County Parquet file, use
+\code{nad_install("39017", refresh_source = "yes")}. Then read the installed
+county with \code{nad("Butler", "OH")} or \code{nad("39017")}.
 }
 
+\examples{
 # small packaged revision 23 fixture derived from Hamilton County, OH
 nad_example_data()
 }
