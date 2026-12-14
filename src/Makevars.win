@@ -3,7 +3,8 @@ TARGET = $(subst 64,x86_64,$(subst 32,i686,$(WIN)))-pc-windows-gnu
 TARGET_DIR = ./rust/target
 LIBDIR = $(TARGET_DIR)/$(TARGET)/release
 STATLIB = $(LIBDIR)/libaddr.a
-PKG_LIBS = -L$(LIBDIR) -laddr -lws2_32 -ladvapi32 -luserenv -lbcrypt -lntdll
+# Rust's Windows synchronization primitives use WaitOnAddress/WakeByAddress*.
+PKG_LIBS = -L$(LIBDIR) -laddr -lws2_32 -ladvapi32 -luserenv -lbcrypt -lntdll -lsynchronization
 CARGOTMP = $(CURDIR)/rust/cargo-home
 VENDOR_ARCHIVE = ./rust/vendor.tar.xz
 VENDOR_DIR = ./rust/vendor

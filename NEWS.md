@@ -1,5 +1,7 @@
 # addr 2.1.0.9000
 
+- Fixed Windows linking with newer Rust toolchains by linking the synchronization import library.
+
 # addr 2.1.0
 
 - Address component constructors support both released and development S7 by passing an instantiated parent positionally to `new_object()`.
