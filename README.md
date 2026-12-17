@@ -2,6 +2,7 @@
 
 <!-- badges: start -->
 
+[![CRAN version](https://img.shields.io/cran/v/addr)](https://cran.r-project.org/web/packages/addr/index.html)
 [![R-CMD-check](https://github.com/geomarker-io/addr/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/geomarker-io/addr/actions/workflows/R-CMD-check.yaml)
 [![live TIGER download tests](https://github.com/geomarker-io/addr/actions/workflows/network-tests.yaml/badge.svg?branch=main)](https://github.com/geomarker-io/addr/actions/workflows/network-tests.yaml)
 [![Lifecycle:
